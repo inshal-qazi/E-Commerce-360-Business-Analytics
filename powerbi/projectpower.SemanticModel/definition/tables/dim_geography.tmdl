@@ -1,0 +1,44 @@
+table dim_geography
+	lineageTag: 2e012ca5-f52b-4baf-a330-4c32a7d18e11
+
+	column geography_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 3f968862-7822-42a5-8a0f-f1830d0fde03
+		summarizeBy: none
+		sourceColumn: geography_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 38a6a095-f579-491d-9229-6e9e6a2cc9d0
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column city
+		dataType: string
+		lineageTag: ea269ff3-8991-4cd1-90a7-55bff1d1ed3e
+		dataCategory: City
+		summarizeBy: none
+		sourceColumn: city
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_geography = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_geography = Source{[Schema="ecommerce_portfolio",Item="dim_geography"]}[Data]
+				in
+				    ecommerce_portfolio_dim_geography
+
+	annotation PBI_ResultType = Table
+

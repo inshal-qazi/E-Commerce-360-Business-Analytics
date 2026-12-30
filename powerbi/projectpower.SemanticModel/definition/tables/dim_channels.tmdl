@@ -1,0 +1,41 @@
+table dim_channels
+	lineageTag: 85d720b0-d2ea-4790-a503-12d4fd2ac95a
+
+	column channel_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 56b047cf-be24-4f48-9064-4ad47eaf6a0d
+		summarizeBy: none
+		sourceColumn: channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_name
+		dataType: string
+		lineageTag: 8e32cc18-f5af-4e12-ab70-cf4190c1c287
+		summarizeBy: none
+		sourceColumn: channel_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_type
+		dataType: string
+		lineageTag: 0ab652c5-047f-4a64-af13-d2c278fca8eb
+		summarizeBy: none
+		sourceColumn: channel_type
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_channels = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_channels = Source{[Schema="ecommerce_portfolio",Item="dim_channels"]}[Data]
+				in
+				    ecommerce_portfolio_dim_channels
+
+	annotation PBI_ResultType = Table
+

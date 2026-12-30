@@ -1,0 +1,73 @@
+table fact_targets
+	lineageTag: c73ffec5-9228-4ff2-849f-2163d0a1f82e
+
+	column target_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 35c2cd5a-6300-4868-95fa-be04b03b5802
+		summarizeBy: none
+		sourceColumn: target_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 70a1f031-10b5-44f5-a994-60e8f875e937
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 9b66623a-58c4-4986-b7cf-531d45d61384
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: efa4a516-967b-4792-aacd-9a5ae5b1949d
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column revenue_target_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: 293474e2-eadd-4bed-859d-9afd78983ab2
+		summarizeBy: sum
+		sourceColumn: revenue_target_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column gross_profit_target_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: 9a5f50b2-c851-4637-984d-431044430ab3
+		summarizeBy: sum
+		sourceColumn: gross_profit_target_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_targets = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_fact_targets = Source{[Schema="ecommerce_portfolio",Item="fact_targets"]}[Data]
+				in
+				    ecommerce_portfolio_fact_targets
+
+	annotation PBI_ResultType = Table
+

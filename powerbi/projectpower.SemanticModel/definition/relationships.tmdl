@@ -1,0 +1,95 @@
+relationship d386a84a-56ce-4927-805a-8632050e4d9a
+	fromColumn: fact_sales.date_key
+	toColumn: dim_date.date_key
+
+relationship 14f596cc-2996-4597-b979-766d1699f8dc
+	isActive: false
+	fromColumn: fact_sales.ship_date_key
+	toColumn: dim_date.date_key
+
+relationship af425924-26b6-4649-b020-f4f4852768cd
+	isActive: false
+	fromColumn: fact_sales.promised_date_key
+	toColumn: dim_date.date_key
+
+relationship 5d72b406-a00d-48e7-ba59-b5e55a3e00ef
+	isActive: false
+	fromColumn: fact_sales.delivery_date_key
+	toColumn: dim_date.date_key
+
+relationship 34ce74ed-0ad2-412c-a951-bfdcf0e82ff8
+	fromColumn: fact_returns.date_key
+	toColumn: dim_date.date_key
+
+relationship 0ba85fce-7963-4b34-809e-b36a0ece2ae4
+	fromColumn: fact_marketing.month_date_key
+	toColumn: dim_date.date_key
+
+relationship 8c981da7-0394-4b07-9ab0-0131486a9e0a
+	fromColumn: fact_targets.month_date_key
+	toColumn: dim_date.date_key
+
+relationship f4b0e904-3b29-408e-9943-c33a5992d2ef
+	fromColumn: fact_sales.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship f6c2f183-b7b1-41e2-ba0d-7407733885a9
+	fromColumn: fact_returns.customer_id
+	toColumn: dim_customers.customer_id
+
+relationship c45cc1a3-4026-49a7-9c4d-a502b5a00930
+	fromColumn: dim_products.category_id
+	toColumn: dim_category.category_id
+
+relationship ee54c1e6-d118-48f5-bd8d-d571b717cf90
+	fromColumn: fact_sales.product_id
+	toColumn: dim_products.product_id
+
+relationship 2f664706-eb42-4299-8986-39f56feed04a
+	fromColumn: fact_returns.product_id
+	toColumn: dim_products.product_id
+
+relationship 5bcacc41-066b-4f9e-a12d-d3834913b477
+	fromColumn: fact_targets.category_id
+	toColumn: dim_category.category_id
+
+relationship 32b3c1da-5b24-4be3-a2a4-079329823bf5
+	fromColumn: dim_geography.market_id
+	toColumn: dim_market.market_id
+
+relationship 36d6fd54-d06c-466f-bcfd-16621904dcf7
+	fromColumn: fact_sales.geography_id
+	toColumn: dim_geography.geography_id
+
+relationship 5e0320e4-a3ac-4c37-868e-e30584a57ab7
+	fromColumn: fact_returns.geography_id
+	toColumn: dim_geography.geography_id
+
+relationship 0d2ef83f-53cc-436a-a21d-678cd9545f34
+	fromColumn: fact_marketing.market_id
+	toColumn: dim_market.market_id
+
+relationship 1a5d87be-1168-4762-b078-41a98684fa16
+	fromColumn: fact_targets.market_id
+	toColumn: dim_market.market_id
+
+relationship 355657d1-096b-4b28-a485-f3ef884d8bfd
+	fromColumn: fact_sales.channel_id
+	toColumn: dim_channels.channel_id
+
+relationship f6a1c947-af8b-4c56-8340-173f7ed9e9c0
+	fromColumn: fact_returns.channel_id
+	toColumn: dim_channels.channel_id
+
+relationship c60e864e-f673-4422-929b-f7d4f7869bc1
+	fromColumn: fact_marketing.channel_id
+	toColumn: dim_channels.channel_id
+
+relationship 3c4b7b33-05d6-42a6-999f-f5735c40a37e
+	fromColumn: fact_sales.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+
+relationship 79128fd1-9074-481f-b8a5-d82a8ef32ab9
+	fromColumn: fact_returns.warehouse_id
+	toColumn: dim_warehouse.warehouse_id
+

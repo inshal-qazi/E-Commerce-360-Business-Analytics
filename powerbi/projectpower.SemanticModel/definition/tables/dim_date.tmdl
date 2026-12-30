@@ -1,0 +1,171 @@
+table dim_date
+	lineageTag: adf41ba1-6c2b-46cd-a11e-f713ab4ce893
+	dataCategory: Time
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c19b5bc9-1035-4a95-a578-17c4a272a81d
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_date
+		dataType: dateTime
+		isKey
+		formatString: Short Date
+		lineageTag: 86cc530f-b9ca-4453-add7-90113d89f4f8
+		summarizeBy: none
+		sourceColumn: calendar_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column calendar_year
+		dataType: int64
+		formatString: 0
+		lineageTag: 52aead9a-5362-4b2d-afd5-efff85d365f2
+		summarizeBy: none
+		sourceColumn: calendar_year
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 32c84a11-cb8c-402e-9a13-90f23de460f5
+		summarizeBy: none
+		sourceColumn: quarter_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_num
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 84aee582-f940-47e6-96bc-2d232f6d0145
+		summarizeBy: none
+		sourceColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_name
+		dataType: string
+		lineageTag: 61a6de26-87d7-43ef-9477-112dafcc9348
+		summarizeBy: none
+		sourceColumn: month_name
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_month_label
+		dataType: string
+		lineageTag: a7f82e3b-f29b-45da-b295-1569e9e0571b
+		summarizeBy: none
+		sourceColumn: year_month_label
+		sortByColumn: month_start
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_start
+		dataType: dateTime
+		formatString: MMM yyyy
+		lineageTag: 37613afb-e049-4469-82fe-ca0ca762355a
+		summarizeBy: none
+		sourceColumn: month_start
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_of_month
+		dataType: int64
+		formatString: 0
+		lineageTag: 51584e50-377b-4b70-839d-ec3e5cedcf14
+		summarizeBy: none
+		sourceColumn: day_of_month
+
+		annotation SummarizationSetBy = Automatic
+
+	column weekday_name
+		dataType: string
+		lineageTag: 3380ca65-4268-44e5-ad11-413bf0b6ecb0
+		summarizeBy: none
+		sourceColumn: weekday_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column is_weekend
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 96b0b5cc-a535-4d22-a962-9edb907e5761
+		summarizeBy: none
+		sourceColumn: is_weekend
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_short = LEFT(dim_date[month_name], 3)
+		dataType: string
+		lineageTag: ad638d7b-4cd0-4fd1-ab3d-87c26db3d27c
+		summarizeBy: none
+		sortByColumn: month_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column quarter_label = "Q" & dim_date[quarter_num]
+		dataType: string
+		lineageTag: 4588c512-d504-4ed0-bee3-42f051afa1c0
+		summarizeBy: none
+		sortByColumn: quarter_num
+
+		annotation SummarizationSetBy = Automatic
+
+	column year_quarter = dim_date[calendar_year] & "-Q" & dim_date[quarter_num]
+		dataType: string
+		lineageTag: c75ff582-5c49-46ac-b0e5-239356bbba24
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	column day_type = IF(dim_date[is_weekend] = 1, "Weekend", "Weekday")
+		dataType: string
+		lineageTag: 4b1c6063-bb14-4d4d-b250-f3a85960801b
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	hierarchy 'Calendar Hierarchy'
+		lineageTag: 7e722e53-b918-4a0e-b1ba-a4cc641f4de7
+
+		level Year
+			lineageTag: d7512cbc-a815-4beb-91f8-d35fd1367e79
+			column: calendar_year
+
+		level Quarter
+			lineageTag: e7761776-9636-45b6-934a-dd2d6fafa1a8
+			column: year_quarter
+
+		level Month
+			lineageTag: 703a8032-cd4a-4a01-a1b4-95b4068f18e0
+			column: year_month_label
+
+		level Date
+			lineageTag: 281735ae-1c75-4ad1-af11-2a1da829fe56
+			column: calendar_date
+
+	partition dim_date = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_date = Source{[Schema="ecommerce_portfolio",Item="dim_date"]}[Data]
+				in
+				    ecommerce_portfolio_dim_date
+
+	annotation PBI_ResultType = Table
+

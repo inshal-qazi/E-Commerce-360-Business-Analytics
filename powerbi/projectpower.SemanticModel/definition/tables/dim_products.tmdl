@@ -1,0 +1,77 @@
+table dim_products
+	lineageTag: e3bf8a61-0b9a-4e0b-a079-09b1dcbecb9f
+
+	column product_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: ac60884c-0a07-4152-86fe-e00b303ab6b1
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sku
+		dataType: string
+		lineageTag: 3422f5a2-6070-42bb-847a-2e2bbaebd4d1
+		summarizeBy: none
+		sourceColumn: sku
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_name
+		dataType: string
+		lineageTag: f9809cbb-76f4-4815-b264-ddd7492eb4f9
+		summarizeBy: none
+		sourceColumn: product_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 34899a1f-3f0c-46d4-9c18-4641c3641066
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column brand
+		dataType: string
+		lineageTag: 6c03ed1c-3f9a-4566-a4e1-7557f38ffb63
+		summarizeBy: none
+		sourceColumn: brand
+
+		annotation SummarizationSetBy = Automatic
+
+	column standard_cost_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: 5cc88353-e9e8-4157-b0a4-44dccdb7696e
+		summarizeBy: sum
+		sourceColumn: standard_cost_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column list_price_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: b2ee0b5a-814f-4cbd-90c6-2ef727e543c4
+		summarizeBy: sum
+		sourceColumn: list_price_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_products = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_products = Source{[Schema="ecommerce_portfolio",Item="dim_products"]}[Data]
+				in
+				    ecommerce_portfolio_dim_products
+
+	annotation PBI_ResultType = Table
+

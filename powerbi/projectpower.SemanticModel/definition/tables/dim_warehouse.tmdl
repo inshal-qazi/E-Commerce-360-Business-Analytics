@@ -1,0 +1,52 @@
+table dim_warehouse
+	lineageTag: e2404d44-5834-434f-8ff5-e146029e9eec
+
+	column warehouse_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: fcd8f22a-a0e8-482a-8431-46d4b28d6dfb
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_name
+		dataType: string
+		lineageTag: 92d8fdb6-1d60-4154-8830-cd121a03f972
+		summarizeBy: none
+		sourceColumn: warehouse_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d081d38c-cb95-4763-9bee-1b38db1a32d9
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column capacity_units
+		dataType: int64
+		formatString: #,0
+		lineageTag: 89a9dd8a-8dab-4eae-b406-b6b654ba15eb
+		summarizeBy: sum
+		sourceColumn: capacity_units
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_warehouse = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_warehouse = Source{[Schema="ecommerce_portfolio",Item="dim_warehouse"]}[Data]
+				in
+				    ecommerce_portfolio_dim_warehouse
+
+	annotation PBI_ResultType = Table
+

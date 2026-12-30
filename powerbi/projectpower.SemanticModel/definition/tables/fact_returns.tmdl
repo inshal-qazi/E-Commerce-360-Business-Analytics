@@ -1,0 +1,131 @@
+table fact_returns
+	lineageTag: 7732af3b-7751-42b5-aefa-4388f46e8b3f
+
+	column return_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 1ef06f17-43b4-4a33-a077-198de5b73dd3
+		summarizeBy: none
+		sourceColumn: return_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column sales_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e27e9f4f-3028-452a-81e2-c7f609542ca4
+		summarizeBy: none
+		sourceColumn: sales_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column order_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: e3387bf0-be62-4813-862e-e5d70f99c370
+		summarizeBy: none
+		sourceColumn: order_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: c4659f07-8328-424a-b62e-f06136dac179
+		summarizeBy: none
+		sourceColumn: date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 66727900-1086-4632-a08b-54bb7a72680b
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column product_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: be093724-33bb-4e32-824b-9f2daafee095
+		summarizeBy: none
+		sourceColumn: product_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: d308849e-425e-4030-90c1-2b197385f27d
+		summarizeBy: none
+		sourceColumn: geography_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ed00beb3-dc63-4be2-9725-81c0ac1f6453
+		summarizeBy: none
+		sourceColumn: channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column warehouse_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: b43b2583-6f91-4590-96bf-8fe87fad2c71
+		summarizeBy: none
+		sourceColumn: warehouse_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column returned_quantity
+		dataType: int64
+		formatString: #,0
+		lineageTag: c8406b15-b68e-43f5-beaa-be033ecae7b8
+		summarizeBy: sum
+		sourceColumn: returned_quantity
+
+		annotation SummarizationSetBy = Automatic
+
+	column refund_amount_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: a0dc1016-faea-4e75-9665-6efa30495629
+		summarizeBy: sum
+		sourceColumn: refund_amount_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column return_reason
+		dataType: string
+		lineageTag: adccd569-ae24-4e7f-8d2b-5ddec7a6b72f
+		summarizeBy: none
+		sourceColumn: return_reason
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_returns = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_fact_returns = Source{[Schema="ecommerce_portfolio",Item="fact_returns"]}[Data]
+				in
+				    ecommerce_portfolio_fact_returns
+
+	annotation PBI_ResultType = Table
+

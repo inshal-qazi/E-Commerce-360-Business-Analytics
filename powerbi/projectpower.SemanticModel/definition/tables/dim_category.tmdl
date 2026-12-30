@@ -1,0 +1,33 @@
+table dim_category
+	lineageTag: 60e4627e-8754-404b-b989-1447d1a95cf3
+
+	column category_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: cb7d1153-cb3e-45c8-8168-377478bae6a2
+		summarizeBy: none
+		sourceColumn: category_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column category_name
+		dataType: string
+		lineageTag: a1fbd6b1-91c7-4c7f-9920-6b51ec31e11f
+		summarizeBy: none
+		sourceColumn: category_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_category = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_category = Source{[Schema="ecommerce_portfolio",Item="dim_category"]}[Data]
+				in
+				    ecommerce_portfolio_dim_category
+
+	annotation PBI_ResultType = Table
+

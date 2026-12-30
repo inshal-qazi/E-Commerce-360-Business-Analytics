@@ -1,0 +1,57 @@
+{
+  "row_counts": {
+    "dim_date": 1096,
+    "dim_market": 5,
+    "dim_geography": 50,
+    "dim_channels": 8,
+    "dim_category": 5,
+    "dim_warehouse": 10,
+    "dim_customers": 10000,
+    "dim_products": 1000,
+    "fact_sales": 100000,
+    "fact_returns": 8350,
+    "fact_marketing": 1440,
+    "fact_targets": 900
+  },
+  "foreign_key_violations": 0,
+  "annual_customer_cohorts": [
+    {
+      "year": 2023,
+      "active": 5427,
+      "new": 5427,
+      "returning": 0,
+      "new_revenue": 4520278.17,
+      "returning_revenue": 0.0,
+      "total_revenue": 4520278.17,
+      "repeat_in_year": 3563
+    },
+    {
+      "year": 2024,
+      "active": 6467,
+      "new": 1993,
+      "returning": 4474,
+      "new_revenue": 1432607.48,
+      "returning_revenue": 3832288.89,
+      "total_revenue": 5264896.37,
+      "repeat_in_year": 4057
+    },
+    {
+      "year": 2025,
+      "active": 7493,
+      "new": 1597,
+      "returning": 5896,
+      "new_revenue": 970944.95,
+      "returning_revenue": 4128526.07,
+      "total_revenue": 5099471.02,
+      "repeat_in_year": 4401
+    }
+  ],
+  "on_time_delivery": {
+    "valid_delivered_orders": 42356,
+    "on_time_orders": 16359,
+    "percent": 38.62262725469827
+  },
+  "visuals_checked": 209,
+  "json_parse_and_field_errors": [],
+  "verification_limit": "Portable SQLite load after removing MySQL database directives; static PBIR and TMDL references; no Power BI Desktop/DAX or MySQL runtime available."
+}

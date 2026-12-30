@@ -1,0 +1,600 @@
+table _Measures
+	lineageTag: d649288f-0211-42c9-ae5c-835b29aaba2a
+
+	/// Gross merchandise sales on delivered orders before discounts.
+	measure 'Gross Sales' = CALCULATE(SUMX(fact_sales, fact_sales[quantity] * fact_sales[unit_price_usd]), fact_sales[order_status] = "Delivered")
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: d56747e3-d5aa-42ef-abcc-5cc01a83917e
+
+	/// Total discount dollars applied to delivered orders.
+	measure 'Total Discounts' = CALCULATE(SUMX(fact_sales, fact_sales[quantity] * fact_sales[unit_price_usd] * (fact_sales[discount_pct] / 100.0)), fact_sales[order_status] = "Delivered")
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: d2eb7db0-e806-4728-9f09-097bd73eaf95
+
+	/// Effective discount percentage across delivered sales.
+	measure 'Average Discount %' = DIVIDE([Total Discounts], [Gross Sales])
+		formatString: 0.0%
+		displayFolder: 01. Financial
+		lineageTag: b551ee18-674c-4213-879e-83eb3e9e509b
+
+	/// Completed sales revenue after discounts (excludes shipping & refunds).
+	measure 'Total Sales Revenue' = CALCULATE(SUMX(fact_sales, fact_sales[quantity] * fact_sales[unit_price_usd] * (1 - fact_sales[discount_pct] / 100.0)), fact_sales[order_status] = "Delivered")
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: a73f24c2-258e-4772-b267-01779c602f3f
+
+	/// Cost of goods sold for delivered orders.
+	measure 'Total COGS' = CALCULATE(SUMX(fact_sales, fact_sales[quantity] * fact_sales[unit_cost_usd]), fact_sales[order_status] = "Delivered")
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: cca497c3-8e3f-421b-a5da-bf160972875c
+
+	/// Gross profit before returns and operating expenses.
+	measure 'Gross Profit' = [Total Sales Revenue] - [Total COGS]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: 87ca551d-a59c-4231-b439-ce3fedc657c1
+
+	/// Gross profit as a percentage of sales revenue.
+	measure 'Gross Profit Margin %' = DIVIDE([Gross Profit], [Total Sales Revenue])
+		formatString: 0.0%
+		displayFolder: 01. Financial
+		lineageTag: ecaa389d-9c9a-426f-82fe-ecffcc258fa6
+
+	/// Total refund amount by return date from fact_returns.
+	measure 'Total Refunds' = SUM(fact_returns[refund_amount_usd])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: a5935428-564c-48fa-9d32-acd9b122441f
+
+	/// Completed sales revenue minus refunds within the selected period.
+	measure 'Net Merchandise Revenue' = [Total Sales Revenue] - [Total Refunds]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: 105ecf61-256f-4f49-823a-696a13b82491
+
+	/// Allocated shipping fees on delivered orders, reported separately.
+	measure 'Shipping Revenue' = CALCULATE(SUM(fact_sales[shipping_fee_usd]), fact_sales[order_status] = "Delivered")
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 01. Financial
+		lineageTag: 46dcc490-d525-41ab-9780-28cf2f08c484
+
+	/// Total units delivered.
+	measure 'Total Units Sold' = CALCULATE(SUM(fact_sales[quantity]), fact_sales[order_status] = "Delivered")
+		formatString: #,0
+		displayFolder: 01. Financial
+		lineageTag: b8f75b44-0059-43ce-8d4d-39cbdabdd3b5
+
+	/// Average net revenue per delivered unit.
+	measure 'Average Selling Price' = DIVIDE([Total Sales Revenue], [Total Units Sold])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 01. Financial
+		lineageTag: 3bfcca8e-dba8-4f66-a6ac-a488eb552b57
+
+	/// Average net revenue per delivered order.
+	measure 'Average Order Value' = DIVIDE([Total Sales Revenue], [Completed Orders])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 01. Financial
+		lineageTag: 0507ceb3-094b-401e-9010-6cb50f91d491
+
+	/// Average net revenue per active purchasing customer.
+	measure 'Revenue per Customer' = DIVIDE([Total Sales Revenue], [Active Customers])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 01. Financial
+		lineageTag: 7d6b358b-dd82-4259-a061-9eaf679f160c
+
+	/// All unique orders regardless of status.
+	measure 'Total Orders' = DISTINCTCOUNT(fact_sales[order_id])
+		formatString: #,0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 5e3675a0-ba87-46e2-b7f8-045fca9ff42d
+
+	/// Unique orders with Delivered status.
+	measure 'Completed Orders' = CALCULATE(DISTINCTCOUNT(fact_sales[order_id]), fact_sales[order_status] = "Delivered")
+		formatString: #,0
+		displayFolder: 02. Sales & Growth
+		lineageTag: ab95fa3e-3fbc-45fb-a095-832ae8edb356
+
+	/// Unique orders with Cancelled status.
+	measure 'Cancelled Orders' = CALCULATE(DISTINCTCOUNT(fact_sales[order_id]), fact_sales[order_status] = "Cancelled")
+		formatString: #,0
+		displayFolder: 02. Sales & Growth
+		lineageTag: cc3d2004-ef99-4481-ba84-7469faf8f83c
+
+	/// Unique orders with Pending status.
+	measure 'Pending Orders' = CALCULATE(DISTINCTCOUNT(fact_sales[order_id]), fact_sales[order_status] = "Pending")
+		formatString: #,0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 39396f70-4811-474c-873c-9475eea943bf
+
+	/// Cancelled orders as a percentage of all orders.
+	measure 'Cancellation Rate' = DIVIDE([Cancelled Orders], [Total Orders])
+		formatString: 0.0%
+		displayFolder: 02. Sales & Growth
+		lineageTag: 6496c9b9-24c7-4e2b-aba9-a5b13fa9fb9b
+
+	measure 'Previous Month Revenue' = CALCULATE([Total Sales Revenue], DATEADD(dim_date[calendar_date], -1, MONTH))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: b5479053-2f76-4f55-b3d1-ca1975dbbcd6
+
+	measure 'Previous Year Revenue' = CALCULATE([Total Sales Revenue], SAMEPERIODLASTYEAR(dim_date[calendar_date]))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 3361c948-469c-4baf-8288-9529f2aed0c0
+
+	measure 'Month-over-Month Growth %' = VAR PrevRev = [Previous Month Revenue] RETURN IF(NOT ISBLANK(PrevRev), DIVIDE([Total Sales Revenue] - PrevRev, PrevRev))
+		formatString: 0.0%
+		displayFolder: 02. Sales & Growth
+		lineageTag: d5b52850-4c79-4ff7-bc5c-1ca0f44728eb
+
+	measure 'Year-over-Year Growth %' = VAR PrevRev = [Previous Year Revenue] RETURN IF(NOT ISBLANK(PrevRev), DIVIDE([Total Sales Revenue] - PrevRev, PrevRev))
+		formatString: 0.0%
+		displayFolder: 02. Sales & Growth
+		lineageTag: d5cba71b-1609-447e-b43d-5901471ae461
+
+	measure 'Revenue YTD' = TOTALYTD([Total Sales Revenue], dim_date[calendar_date])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 021046c7-3662-4b4b-b002-ff99e6efba23
+
+	measure 'Revenue MTD' = TOTALMTD([Total Sales Revenue], dim_date[calendar_date])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: a09cd236-3246-40cb-9d44-5ddd2d92a7e5
+
+	measure 'Revenue QTD' = TOTALQTD([Total Sales Revenue], dim_date[calendar_date])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 51ee011c-7108-4b4c-982f-bf9d4381e2d9
+
+	measure 'Profit YTD' = TOTALYTD([Gross Profit], dim_date[calendar_date])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 8f96f7be-d073-4162-af35-26a3388fb56b
+
+	measure 'Rolling 3-Month Revenue' = CALCULATE([Total Sales Revenue], DATESINPERIOD(dim_date[calendar_date], MAX(dim_date[calendar_date]), -3, MONTH))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: c318d624-326f-454a-acad-98a861d6862c
+
+	measure 'Rolling 12-Month Revenue' = CALCULATE([Total Sales Revenue], DATESINPERIOD(dim_date[calendar_date], MAX(dim_date[calendar_date]), -12, MONTH))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 15095cfd-24e0-4f10-821d-f0023986cccb
+
+	measure 'Cumulative Revenue' = CALCULATE([Total Sales Revenue], FILTER(ALLSELECTED(dim_date[calendar_date]), dim_date[calendar_date] <= MAX(dim_date[calendar_date])))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: 9efce730-93d5-41dd-a807-28b185be4dd4
+
+	/// Historical rolling average reference only; not a future forecast.
+	measure 'Recent Historical Revenue Baseline' =
+			VAR MaxHistDate = CALCULATE(MAX(dim_date[calendar_date]), ALL(dim_date))
+			VAR RollingAvg = [Rolling 3-Month Revenue] / 3
+			RETURN IF(MAX(dim_date[calendar_date]) >= EDATE(MaxHistDate, -3), RollingAvg, BLANK())
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 02. Sales & Growth
+		lineageTag: b867a229-233e-4ee3-8c78-c9e4075248cc
+
+	measure 'Registered Customers' = DISTINCTCOUNT(dim_customers[customer_id])
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: e5691d62-6733-4a94-acc8-35caa7f5b7a1
+
+	/// Customers with at least one delivered order in the selected context.
+	measure 'Active Customers' = CALCULATE(DISTINCTCOUNT(fact_sales[customer_id]), fact_sales[order_status] = "Delivered")
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: e91cb198-fc2b-4dd7-995f-8da02088d63a
+
+	/// Customers whose first observed delivered purchase occurred in the selected period.
+	measure 'New Purchasing Customers' =
+			VAR SelectedDates = VALUES(dim_date[date_key])
+			VAR ActiveIds = CALCULATETABLE(VALUES(fact_sales[customer_id]), fact_sales[order_status] = "Delivered")
+			VAR NewIds =
+			    FILTER(
+			        ActiveIds,
+			        VAR CustId = fact_sales[customer_id]
+			        VAR FirstKey = CALCULATE(
+			            MIN(fact_sales[date_key]),
+			            REMOVEFILTERS(fact_sales),
+			            fact_sales[customer_id] = CustId,
+			            fact_sales[order_status] = "Delivered"
+			        )
+			        RETURN NOT ISBLANK(FirstKey) && CONTAINS(SelectedDates, dim_date[date_key], FirstKey)
+			    )
+			RETURN COALESCE(COUNTROWS(NewIds), 0)
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: cac5ec62-db15-4d36-8c13-1c8e80767e4e
+
+	measure 'Returning Customers' = [Active Customers] - [New Purchasing Customers]
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: abfa3930-4ce9-405b-9760-7d782bb1d2b1
+
+	measure 'Repeat Customers (2+ Orders)' =
+			COUNTROWS(
+			    FILTER(
+			        VALUES(dim_customers[customer_id]),
+			        CALCULATE(DISTINCTCOUNT(fact_sales[order_id]), fact_sales[order_status] = "Delivered") >= 2
+			    )
+			)
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: 0e67fc55-be25-48a4-83d8-8e921bc7b85d
+
+	/// Share of active customers with 2+ delivered orders in the selected context.
+	measure 'Repeat Purchase Rate' = DIVIDE([Repeat Customers (2+ Orders)], [Active Customers])
+		formatString: 0.0%
+		displayFolder: 03. Customer
+		lineageTag: 7dcb7d50-4548-449a-a50b-bec44f506641
+
+	measure 'Average Orders per Customer' = DIVIDE([Completed Orders], [Active Customers])
+		formatString: 0.00
+		displayFolder: 03. Customer
+		lineageTag: 50510631-eb57-4d46-825b-39a718298633
+
+	measure 'Average Customer Revenue' = DIVIDE([Total Sales Revenue], [Active Customers])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 03. Customer
+		lineageTag: 6fb02c57-9de0-4df6-9deb-5a2337df123d
+
+	/// Total observed delivered revenue across 2023-2025 (limited observation window).
+	measure 'Historical Customer Lifetime Revenue' = CALCULATE([Total Sales Revenue], ALL(dim_date))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 03. Customer
+		lineageTag: 6577a76d-068a-46be-a7a7-295c010b4324
+
+	/// Returning customers as a percentage of active customers in the period.
+	measure 'Returning Customer Share' = DIVIDE([Returning Customers], [Active Customers])
+		formatString: 0.0%
+		displayFolder: 03. Customer
+		lineageTag: 004a50cf-884e-47b1-ad7e-37a67c426242
+
+	/// Days since latest delivered purchase on or before the selected period end; dates before the selected period are included.
+	measure 'RFM Recency (Days)' =
+			VAR RefDate = MAX(dim_date[calendar_date])
+			VAR RefKey = MAX(dim_date[date_key])
+			VAR LastKey = CALCULATE(
+			    MAX(fact_sales[date_key]),
+			    REMOVEFILTERS(dim_date),
+			    fact_sales[date_key] <= RefKey,
+			    fact_sales[order_status] = "Delivered"
+			)
+			VAR LastDate = IF(NOT ISBLANK(LastKey), DATE(INT(LastKey / 10000), MOD(INT(LastKey / 100), 100), MOD(LastKey, 100)))
+			RETURN IF(NOT ISBLANK(LastDate), DATEDIFF(LastDate, RefDate, DAY))
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: f8742ff9-7134-4c43-940c-a11c8fe03046
+
+	measure 'RFM Frequency' = [Completed Orders]
+		formatString: #,0
+		displayFolder: 03. Customer
+		lineageTag: 11a2f7c7-6e41-48b7-b6fc-ee8efb80b6f4
+
+	measure 'RFM Monetary Value' = [Total Sales Revenue]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 03. Customer
+		lineageTag: 85bfd5a0-3a39-4d6b-9027-841cd5a9c28a
+
+	measure 'New Customer Revenue' =
+			VAR SelectedDates = VALUES(dim_date[date_key])
+			VAR ActiveIds = CALCULATETABLE(VALUES(fact_sales[customer_id]), fact_sales[order_status] = "Delivered")
+			VAR NewIds =
+			    FILTER(
+			        ActiveIds,
+			        VAR CustId = fact_sales[customer_id]
+			        VAR FirstKey = CALCULATE(
+			            MIN(fact_sales[date_key]),
+			            REMOVEFILTERS(fact_sales),
+			            fact_sales[customer_id] = CustId,
+			            fact_sales[order_status] = "Delivered"
+			        )
+			        RETURN NOT ISBLANK(FirstKey) && CONTAINS(SelectedDates, dim_date[date_key], FirstKey)
+			    )
+			RETURN SUMX(NewIds, CALCULATE([Total Sales Revenue]))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 03. Customer
+		lineageTag: b778435a-85d8-43a8-91c0-17deaa9b0ad5
+
+	measure 'Returning Customer Revenue' = [Total Sales Revenue] - [New Customer Revenue]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 03. Customer
+		lineageTag: 305e553a-6af4-438e-ab99-55c1af322d31
+
+	measure 'Products Sold' = CALCULATE(DISTINCTCOUNT(fact_sales[product_id]), fact_sales[order_status] = "Delivered")
+		formatString: #,0
+		displayFolder: 04. Product
+		lineageTag: b02773fa-7068-44b3-b314-106de6ec9f22
+
+	measure 'Product Revenue' = [Total Sales Revenue]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 04. Product
+		lineageTag: faefe21c-1d9a-4456-a79f-8ea66545ca6b
+
+	measure 'Product Gross Profit' = [Gross Profit]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 04. Product
+		lineageTag: 2ac576d7-2ae0-4354-ac18-1660f8f4da30
+
+	measure 'Product Profit Margin' = [Gross Profit Margin %]
+		formatString: 0.0%
+		displayFolder: 04. Product
+		lineageTag: b84d7e9a-3be9-4cc8-9ece-976de9c2ce11
+
+	measure 'Product Ranking' = IF(ISINSCOPE(dim_products[product_name]), RANKX(ALLSELECTED(dim_products[product_name]), [Total Sales Revenue], , DESC, DENSE))
+		formatString: #,0
+		displayFolder: 04. Product
+		lineageTag: 933d6ecc-d678-4207-bc2c-d74b3cd5ee5d
+
+	measure 'Category Revenue Share' = DIVIDE([Total Sales Revenue], CALCULATE([Total Sales Revenue], ALLSELECTED(dim_category[category_name])))
+		formatString: 0.0%
+		displayFolder: 04. Product
+		lineageTag: fe63e207-f7e3-4be2-a82c-38bbec4d948a
+
+	measure 'Top 10 Product Revenue' =
+			VAR TopProducts =
+			    TOPN(10,
+			        FILTER(ALLSELECTED(dim_products[product_name]), NOT ISBLANK([Total Sales Revenue])),
+			        [Total Sales Revenue], DESC, dim_products[product_name], ASC)
+			RETURN CALCULATE([Total Sales Revenue], KEEPFILTERS(TopProducts))
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 04. Product
+		lineageTag: ca4bda80-fd68-47e5-bc0e-b51e380307f2
+
+	/// Returned units divided by delivered units sold.
+	measure 'Product Return Rate' = DIVIDE(SUM(fact_returns[returned_quantity]), [Total Units Sold])
+		formatString: 0.0%
+		displayFolder: 04. Product
+		lineageTag: dd7dd641-970b-43d4-bfaf-bab75c5ac2c3
+
+	measure 'Cumulative Product Revenue' =
+			VAR CurrRev = [Total Sales Revenue]
+			RETURN
+			    CALCULATE(
+			        [Total Sales Revenue],
+			        FILTER(
+			            ALLSELECTED(dim_products[product_name]),
+			            [Total Sales Revenue] >= CurrRev
+			        )
+			    )
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 04. Product
+		lineageTag: 5e54df2b-4575-488c-9c0f-220585dc90ab
+
+	measure 'Pareto Revenue Contribution' = DIVIDE([Cumulative Product Revenue], CALCULATE([Total Sales Revenue], ALLSELECTED(dim_products[product_name])))
+		formatString: 0.0%
+		displayFolder: 04. Product
+		lineageTag: 761e99f3-f387-429e-bbe1-ed3f580e3742
+
+	/// Monthly ad spend from fact_marketing (month x market x channel grain).
+	measure 'Total Marketing Spend' = SUM(fact_marketing[spend_usd])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 05. Marketing
+		lineageTag: 7b784566-4b0b-48d6-8a0f-9c4ecc43f7be
+
+	measure 'Total Impressions' = SUM(fact_marketing[impressions])
+		formatString: #,0
+		displayFolder: 05. Marketing
+		lineageTag: b9f3dce8-36c0-4666-b180-7f3ec9e40230
+
+	measure 'Total Clicks' = SUM(fact_marketing[clicks])
+		formatString: #,0
+		displayFolder: 05. Marketing
+		lineageTag: e898ada8-3fec-45ad-8b84-ad4a258a5cf8
+
+	measure 'Total Sessions' = SUM(fact_marketing[sessions])
+		formatString: #,0
+		displayFolder: 05. Marketing
+		lineageTag: e4dae77c-b84c-4d51-b692-8e0fd601fee5
+
+	measure 'Click-Through Rate' = DIVIDE([Total Clicks], [Total Impressions])
+		formatString: 0.00%
+		displayFolder: 05. Marketing
+		lineageTag: 34e0cef2-b097-4877-8e6b-c5bcaa6292f9
+
+	measure 'Cost per Click' = DIVIDE([Total Marketing Spend], [Total Clicks])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 05. Marketing
+		lineageTag: ae240dcd-7789-4813-bf95-657d08030961
+
+	measure 'Cost per Thousand Impressions' = DIVIDE([Total Marketing Spend] * 1000, [Total Impressions])
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 05. Marketing
+		lineageTag: ab22c3b9-4fd4-487b-bd20-5f314d877405
+
+	/// Estimated: delivered orders divided by aggregated sessions (non-causal).
+	measure 'Estimated Conversion Rate' = IF(ISFILTERED(dim_category) || ISFILTERED(dim_products), BLANK(), DIVIDE([Completed Orders], [Total Sessions]))
+		formatString: 0.00%
+		displayFolder: 05. Marketing
+		lineageTag: 5c1c593d-d0e1-4e90-837d-8c5290577273
+
+	/// Total delivered revenue divided by total marketing spend.
+	measure 'Revenue-to-Marketing-Spend Ratio' = IF(ISFILTERED(dim_category) || ISFILTERED(dim_products), BLANK(), DIVIDE([Total Sales Revenue], [Total Marketing Spend]))
+		formatString: 0.00
+		displayFolder: 05. Marketing
+		lineageTag: 35ffee06-afb0-4c1c-9aa7-d124ca664944
+
+	/// Estimated revenue-to-spend ratio for Paid channels only.
+	measure 'Estimated Paid ROAS' = IF(ISFILTERED(dim_category) || ISFILTERED(dim_products), BLANK(), CALCULATE(DIVIDE([Total Sales Revenue], [Total Marketing Spend]), dim_channels[channel_type] = "Paid"))
+		formatString: 0.00
+		displayFolder: 05. Marketing
+		lineageTag: 267f4514-e52b-4d62-b9a6-df4097216ca1
+
+	/// Estimated spend per new purchasing customer on Paid channels.
+	measure 'Estimated Paid CAC' = IF(ISFILTERED(dim_category) || ISFILTERED(dim_products), BLANK(), CALCULATE(DIVIDE([Total Marketing Spend], [New Purchasing Customers]), dim_channels[channel_type] = "Paid"))
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		displayFolder: 05. Marketing
+		lineageTag: f99a65d5-ae08-434c-b7cb-1f4f113bfe11
+
+	measure 'Total Returned Units' = SUM(fact_returns[returned_quantity])
+		formatString: #,0
+		displayFolder: 06. Operational
+		lineageTag: d0e96b9d-cff0-42f0-9373-3c3c62c30a07
+
+	measure 'Returned Order Count' = DISTINCTCOUNT(fact_returns[order_id])
+		formatString: #,0
+		displayFolder: 06. Operational
+		lineageTag: 5790e7bb-2e43-4528-9bdf-cf9e92738e2a
+
+	measure 'Unit Return Rate' = DIVIDE([Total Returned Units], [Total Units Sold])
+		formatString: 0.0%
+		displayFolder: 06. Operational
+		lineageTag: 9597a067-f647-4446-9087-bb4be5d40c52
+
+	measure 'Order Return Rate' = DIVIDE([Returned Order Count], [Completed Orders])
+		formatString: 0.0%
+		displayFolder: 06. Operational
+		lineageTag: 80af060d-f769-426e-b7cb-62ab4e86e7ce
+
+	measure 'Refund Rate' = DIVIDE([Total Refunds], [Total Sales Revenue])
+		formatString: 0.0%
+		displayFolder: 06. Operational
+		lineageTag: 6d6bbe99-5ce3-493b-9081-11c709b32122
+
+	/// Order-level average days from order date to delivery date.
+	measure 'Average Delivery Time (Days)' =
+			VAR OrdersWithDates =
+			    FILTER(
+			        SUMMARIZE(
+			            CALCULATETABLE(fact_sales, fact_sales[order_status] = "Delivered", NOT ISBLANK(fact_sales[delivery_date_key])),
+			            fact_sales[order_id],
+			            "OrdKey", MIN(fact_sales[date_key]),
+			            "DelKey", MIN(fact_sales[delivery_date_key])
+			        ),
+			        NOT ISBLANK([OrdKey]) && NOT ISBLANK([DelKey])
+			    )
+			RETURN
+			    AVERAGEX(
+			        OrdersWithDates,
+			        VAR OrdDt = LOOKUPVALUE(dim_date[calendar_date], dim_date[date_key], [OrdKey])
+			        VAR DelDt = LOOKUPVALUE(dim_date[calendar_date], dim_date[date_key], [DelKey])
+			        RETURN DATEDIFF(OrdDt, DelDt, DAY)
+			    )
+		formatString: 0.0
+		displayFolder: 06. Operational
+		lineageTag: fa047d7c-f71f-4d1a-b39d-3fa494dbbae4
+
+	/// Order-level average days from order date to ship date.
+	measure 'Average Fulfillment Time (Days)' =
+			VAR OrdersWithDates =
+			    FILTER(
+			        SUMMARIZE(
+			            CALCULATETABLE(fact_sales, fact_sales[order_status] = "Delivered", NOT ISBLANK(fact_sales[ship_date_key])),
+			            fact_sales[order_id],
+			            "OrdKey", MIN(fact_sales[date_key]),
+			            "ShipKey", MIN(fact_sales[ship_date_key])
+			        ),
+			        NOT ISBLANK([OrdKey]) && NOT ISBLANK([ShipKey])
+			    )
+			RETURN
+			    AVERAGEX(
+			        OrdersWithDates,
+			        VAR OrdDt = LOOKUPVALUE(dim_date[calendar_date], dim_date[date_key], [OrdKey])
+			        VAR ShipDt = LOOKUPVALUE(dim_date[calendar_date], dim_date[date_key], [ShipKey])
+			        RETURN DATEDIFF(OrdDt, ShipDt, DAY)
+			    )
+		formatString: 0.0
+		displayFolder: 06. Operational
+		lineageTag: bf404864-132a-4f19-a5c7-f2481f9dbf72
+
+	/// Share of delivered orders arriving on or before promised date.
+	measure 'On-Time Delivery Rate' =
+			VAR OrdersWithDates =
+			    FILTER(
+			        SUMMARIZE(
+			            CALCULATETABLE(fact_sales, fact_sales[order_status] = "Delivered", NOT ISBLANK(fact_sales[delivery_date_key]), NOT ISBLANK(fact_sales[promised_date_key])),
+			            fact_sales[order_id],
+			            "DelKey", MIN(fact_sales[delivery_date_key]),
+			            "PromKey", MIN(fact_sales[promised_date_key])
+			        ),
+			        NOT ISBLANK([DelKey]) && NOT ISBLANK([PromKey])
+			    )
+			VAR OnTimeCnt = COUNTROWS(FILTER(OrdersWithDates, [DelKey] <= [PromKey]))
+			RETURN DIVIDE(OnTimeCnt, COUNTROWS(OrdersWithDates))
+		formatString: 0.0%
+		displayFolder: 06. Operational
+		lineageTag: 180facd6-b495-41e7-ab4d-f70a15ab3c88
+
+	measure 'Late Delivery Rate' = IF(NOT ISBLANK([On-Time Delivery Rate]), 1 - [On-Time Delivery Rate])
+		formatString: 0.0%
+		displayFolder: 06. Operational
+		lineageTag: 3ad7400c-65fa-4904-8dd5-1d78e8e6789f
+
+	/// Monthly revenue target (month x market x category grain).
+	measure 'Revenue Target' = SUM(fact_targets[revenue_target_usd])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 07. Targets & Variance
+		lineageTag: 3841bdb0-871d-44d7-8086-b6fcb725cf8c
+
+	/// Monthly gross profit target (month x market x category grain).
+	measure 'Gross Profit Target' = SUM(fact_targets[gross_profit_target_usd])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 07. Targets & Variance
+		lineageTag: d7c4e8df-24e9-46ef-8411-51fbe1f43211
+
+	measure 'Revenue Variance' = [Total Sales Revenue] - [Revenue Target]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 07. Targets & Variance
+		lineageTag: eb56b960-60fd-4100-b66f-9194d77849a6
+
+	measure 'Profit Variance' = [Gross Profit] - [Gross Profit Target]
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 07. Targets & Variance
+		lineageTag: 2a2ae380-8fb3-480f-ba13-72ada5c19bb5
+
+	measure 'Revenue Achievement %' = DIVIDE([Total Sales Revenue], [Revenue Target])
+		formatString: 0.0%
+		displayFolder: 07. Targets & Variance
+		lineageTag: ec373731-1799-4816-8af4-235e35634b7a
+
+	measure 'Profit Achievement %' = DIVIDE([Gross Profit], [Gross Profit Target])
+		formatString: 0.0%
+		displayFolder: 07. Targets & Variance
+		lineageTag: 700d7a9e-1dcf-4d80-aab5-0f33f2b84ed0
+
+	measure 'Remaining Revenue Target' = MAX(0, [Revenue Target] - [Total Sales Revenue])
+		formatString: \$#,0;(\$#,0);\$0
+		displayFolder: 07. Targets & Variance
+		lineageTag: 7bc1afe9-b0b6-42d0-acc2-507ce2db49b6
+
+	measure 'Target Status' = SWITCH(TRUE(), ISBLANK([Revenue Target]), "No Target", [Revenue Achievement %] >= 1, "On Track", [Revenue Achievement %] >= 0.9, "Near Target", "Behind")
+		displayFolder: 07. Targets & Variance
+		lineageTag: d5d559d1-9e9c-43ab-9700-0c21b736dcdf
+
+	measure 'Selected Period Label' =
+			VAR MinY = MIN(dim_date[calendar_year])
+			VAR MaxY = MAX(dim_date[calendar_year])
+			RETURN IF(MinY = MaxY, "FY " & MinY, MinY & " – " & MaxY)
+		displayFolder: 08. UI & Dynamic Titles
+		lineageTag: a41a97e5-c9d2-489c-afa6-d9b390c17b51
+
+	measure 'YoY Growth Subtitle' =
+			VAR g = [Year-over-Year Growth %]
+			RETURN IF(ISBLANK(g), "No Prior Year Baseline", IF(g >= 0, "▲ ", "▼ ") & FORMAT(g, "+0.0%;-0.0%;0.0%") & " vs Prior Year")
+		displayFolder: 08. UI & Dynamic Titles
+		lineageTag: 24ac09ad-2f3b-47cc-8911-51134ec154b7
+
+	column Placeholder
+		dataType: string
+		isHidden
+		lineageTag: 8177f880-a9a8-4fab-b8d0-d6368928150e
+		summarizeBy: none
+		sourceColumn: Placeholder
+
+		annotation SummarizationSetBy = Automatic
+
+	partition _Measures = m
+		mode: import
+		source =
+				let
+				    Source = #table({"Placeholder"}, {})
+				in
+				    Source
+
+	annotation PBI_ResultType = Table
+

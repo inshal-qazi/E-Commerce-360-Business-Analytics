@@ -1,0 +1,113 @@
+table dim_customers
+	lineageTag: 408db93b-3eb8-479c-975e-eb2820cbc7b7
+
+	column customer_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: cc9b1a35-b885-4714-8990-081b5d1d2ac7
+		summarizeBy: none
+		sourceColumn: customer_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_name
+		dataType: string
+		lineageTag: db56600d-6a57-4bde-9ee5-e442d87a1f43
+		summarizeBy: none
+		sourceColumn: customer_name
+
+		annotation SummarizationSetBy = Automatic
+
+	column gender
+		dataType: string
+		lineageTag: cb0618ff-bb41-4a00-abbc-db2381e50089
+		summarizeBy: none
+		sourceColumn: gender
+
+		annotation SummarizationSetBy = Automatic
+
+	column age
+		dataType: int64
+		formatString: 0
+		lineageTag: f229359a-b426-4644-a686-8466806d40f7
+		summarizeBy: none
+		sourceColumn: age
+
+		annotation SummarizationSetBy = Automatic
+
+	column geography_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 642f51d8-bbad-4811-add5-c947a37df479
+		summarizeBy: none
+		sourceColumn: geography_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column customer_segment
+		dataType: string
+		lineageTag: e02bf67a-24e6-4953-8fc5-5d3c07f6c32c
+		summarizeBy: none
+		sourceColumn: customer_segment
+
+		annotation SummarizationSetBy = Automatic
+
+	column registration_date
+		dataType: dateTime
+		formatString: Short Date
+		lineageTag: 64087d33-b534-4eb0-a9bd-292f2d754c45
+		summarizeBy: none
+		sourceColumn: registration_date
+
+		annotation UnderlyingDateTimeDataType = Date
+
+		annotation SummarizationSetBy = Automatic
+
+	column acquisition_channel_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 3d67508d-07a5-425e-a357-d697a3dba828
+		summarizeBy: none
+		sourceColumn: acquisition_channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column loyalty_tier
+		dataType: string
+		lineageTag: d342b5d6-e315-44b9-993b-5c6ab7394368
+		summarizeBy: none
+		sourceColumn: loyalty_tier
+
+		annotation SummarizationSetBy = Automatic
+
+	column annual_income_usd
+		dataType: double
+		formatString: \$#,0;(\$#,0);\$0
+		lineageTag: 0a43c005-fc77-4da1-846d-b78cad447289
+		summarizeBy: sum
+		sourceColumn: annual_income_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	column age_group = SWITCH(TRUE(), dim_customers[age] < 25, "18-24", dim_customers[age] < 35, "25-34", dim_customers[age] < 45, "35-44", dim_customers[age] < 55, "45-54", dim_customers[age] < 65, "55-64", "65+")
+		dataType: string
+		lineageTag: 9b31463b-c4d6-4ea2-9e87-b1ad1aeb3c04
+		summarizeBy: none
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_customers = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_customers = Source{[Schema="ecommerce_portfolio",Item="dim_customers"]}[Data]
+				in
+				    ecommerce_portfolio_dim_customers
+
+	annotation PBI_ResultType = Table
+

@@ -1,0 +1,43 @@
+table dim_market
+	lineageTag: a3354825-3bcb-4424-a86f-1c10cfdeda29
+
+	column market_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: a3d7430b-228e-4f6d-8529-353c327095f4
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column country
+		dataType: string
+		lineageTag: 560825f2-d32f-4397-b77d-aaffb6ef0742
+		dataCategory: Country
+		summarizeBy: none
+		sourceColumn: country
+
+		annotation SummarizationSetBy = Automatic
+
+	column region_name
+		dataType: string
+		lineageTag: b6fc1d3f-dec7-406f-83f9-995fbee0a5db
+		dataCategory: Continent
+		summarizeBy: none
+		sourceColumn: region_name
+
+		annotation SummarizationSetBy = Automatic
+
+	partition dim_market = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_dim_market = Source{[Schema="ecommerce_portfolio",Item="dim_market"]}[Data]
+				in
+				    ecommerce_portfolio_dim_market
+
+	annotation PBI_ResultType = Table
+

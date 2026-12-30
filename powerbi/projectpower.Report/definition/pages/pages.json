@@ -1,0 +1,13 @@
+{
+  "$schema": "https://developer.microsoft.com/json-schemas/fabric/item/report/definition/pagesMetadata/1.1.0/schema.json",
+  "pageOrder": [
+    "exec_overview",
+    "sales_financial",
+    "customer_intel",
+    "product_intel",
+    "marketing_intel",
+    "ops_intel",
+    "targets_forecast"
+  ],
+  "activePageName": "ops_intel"
+}

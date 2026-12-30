@@ -1,0 +1,91 @@
+table fact_marketing
+	lineageTag: 18a45bf7-6adf-417f-958e-41acf0d8f51f
+
+	column marketing_id
+		dataType: int64
+		isHidden
+		isKey
+		formatString: 0
+		lineageTag: 1145ae1f-c8db-4ecd-83b9-4240bac12111
+		summarizeBy: none
+		sourceColumn: marketing_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column month_date_key
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: ff13bda8-82cc-41ca-baf7-374b16b87dc8
+		summarizeBy: none
+		sourceColumn: month_date_key
+
+		annotation SummarizationSetBy = Automatic
+
+	column market_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: 111b41e8-39ca-41a4-aa5f-854edbbd62f7
+		summarizeBy: none
+		sourceColumn: market_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column channel_id
+		dataType: int64
+		isHidden
+		formatString: 0
+		lineageTag: db63bd5c-d3ec-4af1-93a5-6df547b63fd7
+		summarizeBy: none
+		sourceColumn: channel_id
+
+		annotation SummarizationSetBy = Automatic
+
+	column impressions
+		dataType: int64
+		formatString: #,0
+		lineageTag: 146f0924-d6d2-4f1a-916f-30614c3a0a71
+		summarizeBy: sum
+		sourceColumn: impressions
+
+		annotation SummarizationSetBy = Automatic
+
+	column clicks
+		dataType: int64
+		formatString: #,0
+		lineageTag: 9dba75d1-761c-4ce1-b0dd-6eebb0d17f32
+		summarizeBy: sum
+		sourceColumn: clicks
+
+		annotation SummarizationSetBy = Automatic
+
+	column sessions
+		dataType: int64
+		formatString: #,0
+		lineageTag: c32665bf-5c54-470b-9f11-f2c5996f84cd
+		summarizeBy: sum
+		sourceColumn: sessions
+
+		annotation SummarizationSetBy = Automatic
+
+	column spend_usd
+		dataType: double
+		formatString: \$#,0.00;(\$#,0.00);\$0.00
+		lineageTag: b24a4783-9e0a-48b4-be90-3d8d20fa9850
+		summarizeBy: sum
+		sourceColumn: spend_usd
+
+		annotation SummarizationSetBy = Automatic
+
+	partition fact_marketing = m
+		mode: import
+		source =
+				let
+				    Source = MySQL.Database("localhost:3306", "ecommerce_portfolio", [ReturnSingleDatabase=true]),
+				    ecommerce_portfolio_fact_marketing = Source{[Schema="ecommerce_portfolio",Item="fact_marketing"]}[Data]
+				in
+				    ecommerce_portfolio_fact_marketing
+
+	annotation PBI_ResultType = Table
+
